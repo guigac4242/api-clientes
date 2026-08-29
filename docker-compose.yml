@@ -1,0 +1,74 @@
+services:
+
+  mysql:
+    image: mysql:8
+    container_name: api-clientes-mysql
+    restart: unless-stopped
+
+    environment:
+      MYSQL_DATABASE: bd-clientes
+      MYSQL_USER: coti
+      MYSQL_PASSWORD: coti
+      MYSQL_ROOT_PASSWORD: root
+
+    ports:
+      - "3308:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    networks:
+      - api-clientes-network
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "coti", "-pcoti"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: api-clientes-phpmyadmin
+    restart: unless-stopped
+
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: coti
+      PMA_PASSWORD: coti
+
+    ports:
+      - "5051:80"
+
+    volumes:
+      - phpmyadmin_data:/sessions
+
+    networks:
+      - api-clientes-network
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+
+volumes:
+  mysql_data:
+    name: api-clientes-mysql-data
+
+  phpmyadmin_data:
+    name: api-clientes-phpmyadmin-data
+
+
+networks:
+  api-clientes-network:
+    name: api-clientes-network
+    driver: bridge

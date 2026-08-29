@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: api-clientes
+
+server: #configurações do servidor apache tomcat
+  port: 8081 #porta para executar a aplicação
